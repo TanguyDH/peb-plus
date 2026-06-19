@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prendre rendez-vous | PEB+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&amp;family=Plus Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+
+    /* ═══ ISOLATION — tout scoped dans #pf ═══ */
+    #pf {
+      --green-deep:#1A3C2E;--green-mid:#2D6A4F;--green-light:#52B788;
+      --green-pale:#D8F3DC;--cream:#F8F4EE;--cream-dark:#EDE8DF;
+      --gold:#C9972A;--gold-light:#F2C46D;--charcoal:#1A1A18;
+      --charcoal-mid:#3D3D38;--gray-warm:#7A7A72;--white:#FFFFFF;
+      --fd:'Cormorant Garamond',Georgia,serif;
+      --fb:'Plus Jakarta Sans',system-ui,sans-serif;
+      display:block !important;
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;
+      font-size:16px !important;
+      line-height:1.5 !important;
+      color:#1A1A18 !important;
+      background-color:#F8F4EE !important;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    #pf *,#pf *::before,#pf *::after{box-sizing:border-box !important;}
+    #pf a{text-decoration:none !important;color:inherit;}
+    #pf h1,#pf h2,#pf h3,#pf h4{font-family:'Cormorant Garamond',Georgia,serif !important;line-height:1.1 !important;letter-spacing:-0.01em !important;margin:0 !important;padding:0 !important;}
+    #pf p,#pf ul,#pf ol,#pf li{margin:0;padding:0;}
+    #pf ul,#pf ol{list-style:none;}
+
+    #pf .site-header{position:fixed !important;top:0;left:0;right:0;z-index:9999 !important;background:rgba(248,244,238,0.96) !important;backdrop-filter:blur(12px);border-bottom:1px solid rgba(26,60,46,0.08);}
+    #pf .header-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:80px;}
+    @media(min-width:1024px){#pf .header-inner{padding:0 40px;}}
+    #pf .logo{display:flex;align-items:center;gap:12px;}
+    #pf .logo-icon{width:36px;height:36px;border-radius:2px;background:#1A3C2E;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    #pf .logo-text{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:24px !important;font-weight:300 !important;letter-spacing:-0.02em;color:#1A3C2E !important;line-height:1;}
+    #pf .logo-text .plus{color:#C9972A !important;font-style:italic;}
+    #pf .desktop-nav{display:none;align-items:center;gap:32px;}
+    @media(min-width:768px){#pf .desktop-nav{display:flex !important;}}
+    #pf .nav-link{position:relative;font-size:14px !important;font-weight:500 !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;color:#3D3D38 !important;transition:color 0.3s;letter-spacing:0.02em;}
+    #pf .nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1.5px;background:#C9972A;transition:width 0.4s cubic-bezier(0.4,0,0.2,1);}
+    #pf .nav-link:hover::after{width:100%;}
+    #pf .burger-btn{display:flex;align-items:center;padding:8px;background:none !important;border:none !important;cursor:pointer;color:#1A3C2E;}
+    @media(min-width:768px){#pf .burger-btn{display:none !important;}}
+    #pf .mobile-nav{background:rgba(248,244,238,0.98);overflow:hidden;max-height:0;transition:max-height 0.4s ease;}
+    #pf .mobile-nav.open{max-height:400px !important;}
+    #pf .mobile-nav-inner{display:flex;flex-direction:column;padding:24px;gap:20px;border-top:1px solid rgba(26,60,46,0.08);}
+    #pf .mobile-nav-inner a{font-size:16px !important;font-weight:500 !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;color:#1A1A18 !important;display:block;}
+    #pf .mobile-nav-inner a.highlight{color:#2D6A4F !important;}
+
+    #pf .btn-primary{display:inline-block !important;background:#1A3C2E !important;color:#F8F4EE !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;font-weight:500 !important;font-size:13px !important;letter-spacing:0.06em;text-transform:uppercase;padding:14px 36px;border-radius:2px;transition:background 0.3s;border:none !important;cursor:pointer;width:100%;text-align:center;}
+    #pf .btn-primary:hover{background:#2D6A4F !important;}
+
+    #pf .section-label{display:block !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;font-size:11px !important;font-weight:600 !important;letter-spacing:0.18em;text-transform:uppercase;color:#C9972A !important;line-height:1;}
+
+    #pf .container{max-width:1280px;margin:0 auto;padding:0 24px;}
+    @media(min-width:1024px){#pf .container{padding:0 40px;}}
+    #pf .text-center{text-align:center !important;}
+
+    #pf .noise-overlay{position:relative;}
+    #pf .noise-overlay::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'%3E%3C/feTurbulence%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'%3E%3C/rect%3E%3C/svg%3E");
+      background-size:200px 200px;}
+
+    #pf .hero{padding:144px 0 80px;background:#1A3C2E !important;position:relative;overflow:hidden;}
+    #pf .hero-mesh{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(82,183,136,0.12) 0%,transparent 65%);}
+    #pf .hero-inner{position:relative;z-index:1;text-align:center;}
+    #pf .hero-title{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:clamp(40px,5vw,60px) !important;font-weight:300 !important;color:#F8F4EE !important;margin-bottom:24px !important;line-height:1.1 !important;}
+    #pf .hero-title em{color:#F2C46D !important;font-style:italic;}
+    #pf .hero-subtitle{font-size:18px !important;line-height:1.7 !important;color:rgba(248,244,238,0.75) !important;font-weight:300 !important;max-width:512px;margin:0 auto !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;}
+
+    #pf .form-section{padding:80px 0 128px;background:#F8F4EE !important;}
+    #pf .form-grid{display:grid;grid-template-columns:1fr;gap:48px;}
+    @media(min-width:1024px){#pf .form-grid{grid-template-columns:2fr 1fr;gap:64px;}}
+    #pf .form-card{background:#FFFFFF !important;border:1px solid rgba(26,60,46,0.07);border-radius:2px;padding:32px;}
+    @media(min-width:1024px){#pf .form-card{padding:40px;}}
+    #pf .form-title{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:24px !important;font-weight:600 !important;margin-bottom:32px !important;color:#1A1A18 !important;}
+
+    #pf .form-row{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px !important;}
+    @media(min-width:640px){#pf .form-row{grid-template-columns:1fr 1fr;}}
+    #pf .form-field{display:flex;flex-direction:column;}
+    #pf .form-full{margin-bottom:20px !important;}
+
+    #pf label{display:block !important;font-size:11px !important;font-weight:600 !important;letter-spacing:0.12em;text-transform:uppercase;color:#3D3D38 !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;margin-bottom:8px !important;}
+    #pf input,#pf select,#pf textarea{width:100%;padding:12px 16px;border-radius:2px;border:1px solid rgba(26,60,46,0.15) !important;background:#F8F4EE !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;font-size:14px !important;color:#1A1A18 !important;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;}
+    #pf input:focus,#pf select:focus,#pf textarea:focus{border-color:#2D6A4F !important;box-shadow:0 0 0 2px rgba(45,106,79,0.15);}
+    #pf textarea{resize:none;}
+    #pf select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237A7A72' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 12px center !important;}
+
+    #pf .success-card{background:#FFFFFF !important;border:1px solid rgba(26,60,46,0.07);border-radius:2px;padding:48px;text-align:center;display:none;}
+    #pf .success-card.visible{display:block !important;}
+    #pf .success-title{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:30px !important;font-weight:300 !important;margin-bottom:16px !important;color:#1A1A18 !important;}
+    #pf .success-body{font-size:16px !important;line-height:1.75 !important;color:#3D3D38 !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;}
+
+    #pf .info-card{background:#FFFFFF !important;border:1px solid rgba(26,60,46,0.07);border-radius:2px;padding:28px;margin-bottom:24px !important;}
+    #pf .info-title{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:20px !important;font-weight:600 !important;margin-bottom:24px !important;color:#1A1A18 !important;}
+    #pf .info-item{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px !important;}
+    #pf .info-icon-wrap{width:36px;height:36px;border-radius:2px;background:#D8F3DC;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    #pf .info-label{font-size:11px !important;letter-spacing:0.1em;text-transform:uppercase;opacity:0.5;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;margin-bottom:4px !important;color:#1A1A18;}
+    #pf .info-value{font-size:14px !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;color:#3D3D38 !important;}
+    #pf .info-value a{color:#2D6A4F !important;font-weight:500;}
+    #pf .info-value a:hover{text-decoration:underline !important;}
+
+    #pf .price-card{background:#1A3C2E !important;color:#F8F4EE !important;border-radius:2px;padding:28px;}
+    #pf .price-title{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:18px !important;font-weight:600 !important;margin-bottom:16px !important;color:#F8F4EE !important;}
+    #pf .price-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(248,244,238,0.08);}
+    #pf .price-item:last-child{border-bottom:none;}
+    #pf .price-service{font-size:12px !important;color:rgba(248,244,238,0.65) !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;}
+    #pf .price-amount{font-size:12px !important;font-weight:600 !important;color:#F2C46D !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;}
+    #pf .price-note{font-size:12px !important;margin-top:20px !important;opacity:0.4;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;color:#F8F4EE !important;}
+
+    #pf .site-footer{background:#1A3C2E !important;color:#F8F4EE !important;}
+    #pf .footer-top-line{height:1px;background:linear-gradient(to right,transparent,#C9972A,transparent);}
+    #pf .footer-inner{max-width:1280px;margin:0 auto;padding:64px 24px;}
+    @media(min-width:1024px){#pf .footer-inner{padding:64px 40px;}}
+    #pf .footer-grid{display:grid;grid-template-columns:1fr;gap:48px;}
+    @media(min-width:768px){#pf .footer-grid{grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:64px;}}
+    #pf .footer-col-title{font-size:11px !important;font-weight:600 !important;letter-spacing:0.18em;text-transform:uppercase;color:#F2C46D !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;display:block !important;margin-bottom:20px !important;}
+    #pf .footer-links{list-style:none !important;display:flex !important;flex-direction:column;gap:12px;}
+    #pf .footer-links a{font-size:14px !important;color:rgba(248,244,238,0.65) !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;transition:color 0.2s;}
+    #pf .footer-links a:hover{color:#F8F4EE !important;}
+    #pf .footer-bottom{margin-top:64px;padding-top:32px;border-top:1px solid rgba(248,244,238,0.1);display:flex !important;flex-direction:column;align-items:center;gap:16px;}
+    @media(min-width:768px){#pf .footer-bottom{flex-direction:row !important;justify-content:space-between;}}
+    #pf .footer-bottom p{font-size:12px !important;font-family:'Plus Jakarta Sans',system-ui,sans-serif !important;opacity:0.4;color:#F8F4EE !important;}
+    #pf .footer-social{display:flex !important;gap:16px;margin-top:24px;}
+    #pf .footer-social a{color:#F8F4EE !important;opacity:0.5;transition:opacity 0.2s;}
+    #pf .footer-social a:hover{opacity:1;}
+
+  </style>
+</head>
+<body>
+<div id="pf">
+
+
+<!-- HERO -->
+<section class="hero noise-overlay">
+  <div class="hero-mesh"></div>
+  <div class="container hero-inner">
+    <span class="section-label" style="color:#F2C46D;margin-bottom:16px;display:block;">Contact</span>
+    <h1 class="hero-title">Prendre <em>rendez-vous</em></h1>
+    <p class="hero-subtitle">Remplissez le formulaire ci-dessous et recevez votre offre de prix personnalisée sous 24 heures.</p>
+  </div>
+</section>
+
+<!-- FORM SECTION -->
+<section class="form-section">
+  <div class="container">
+    <div class="form-grid">
+
+      <div>
+        <!-- Success state -->
+        <div class="success-card" id="pfSuccessCard">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 24px;display:block;" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg>
+          <h2 class="success-title">Demande envoyée !</h2>
+          <p class="success-body">Merci pour votre demande. Nous vous contacterons dans les 24 heures ouvrables avec une offre personnalisée.</p>
+        </div>
+
+        <!-- Form card -->
+        <div class="form-card" id="pfFormCard">
+          <h2 class="form-title">Votre demande</h2>
+          <form id="pfContactForm" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="nom">Nom complet *</label>
+                <input type="text" id="nom" name="nom" required placeholder="Jean Dupont">
+              </div>
+              <div class="form-field">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required placeholder="jean@exemple.be">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="telephone">Téléphone</label>
+                <input type="tel" id="telephone" name="telephone" placeholder="+32 4XX XX XX XX">
+              </div>
+              <div class="form-field">
+                <label for="type">Type de bien</label>
+                <select id="type" name="type">
+                  <option value="maison">Maison unifamiliale</option>
+                  <option value="appartement">Appartement</option>
+                  <option value="immeuble">Immeuble de rapport</option>
+                  <option value="autre">Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-full">
+              <label for="adresse">Adresse du bien *</label>
+              <input type="text" id="adresse" name="adresse" required placeholder="Rue de l'exemple 1, 4000 Liège">
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="surface">Surface approximative (m²)</label>
+                <input type="number" id="surface" name="surface" placeholder="120">
+              </div>
+              <div class="form-field">
+                <label for="service">Service souhaité</label>
+                <select id="service" name="service">
+                  <option value="certificat">Certificat PEB</option>
+                  <option value="optimisation">Optimisation PEB avant travaux</option>
+                  <option value="formation">Information formation</option>
+                  <option value="autre">Autre / Question</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-full">
+              <label for="message">Message (optionnel)</label>
+              <textarea id="message" name="message" rows="4" placeholder="Informations complémentaires, date souhaitée, urgence..."></textarea>
+            </div>
+            <div style="margin-top:8px;margin-bottom:8px;">
+              <button type="submit" class="btn-primary">Envoyer ma demande</button>
+            </div>
+            <p style="font-size:12px;text-align:center;margin-top:16px !important;opacity:0.5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">Réponse garantie sous 24 heures ouvrables. Aucun engagement.</p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="info-card">
+          <h3 class="info-title">Informations de contact</h3>
+          <div class="info-item">
+            <div class="info-icon-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            </div>
+            <div>
+              <p class="info-label">Email</p>
+              <p class="info-value"><a href="mailto:info@pebplus.be">info@pebplus.be</a></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 10a19.79 19.79 0 0 1-3-8.63 2 2 0 0 1 1.95-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 6a16 16 0 0 0 6 6l.27-.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 13.92z"></path></svg>
+            </div>
+            <div>
+              <p class="info-label">Téléphone</p>
+              <p class="info-value"><a href="tel:+32000000000">+32 (0)X XX XX XX</a></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div>
+              <p class="info-label">Zone</p>
+              <p class="info-value">Région wallonne, Belgique</p>
+            </div>
+          </div>
+          <div class="info-item" style="margin-bottom:0 !important;">
+            <div class="info-icon-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div>
+              <p class="info-label">Disponibilité</p>
+              <p class="info-value">Lun–Ven : 8h–18h</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-card">
+          <h3 class="price-title">Tarifs indicatifs</h3>
+          <div class="price-item">
+            <span class="price-service">Certificat PEB standard</span>
+            <span class="price-amount">à partir de €250</span>
+          </div>
+          <div class="price-item">
+            <span class="price-service">Certificat PEB grand bien</span>
+            <span class="price-amount">à partir de €320</span>
+          </div>
+          <div class="price-item">
+            <span class="price-service">Optimisation avant travaux</span>
+            <span class="price-amount">sur devis</span>
+          </div>
+          <div class="price-item" style="border-bottom:none;">
+            <span class="price-service">Service express (48h)</span>
+            <span class="price-amount">supplément €50</span>
+          </div>
+          <p class="price-note">Devis personnalisé gratuit et sans engagement.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+</div><!-- /#pf -->
+<script>
+  document.getElementById('pfContactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var nom = document.getElementById('nom').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var adresse = document.getElementById('adresse').value.trim();
+    if (!nom || !email || !adresse) {
+      alert('Veuillez remplir tous les champs obligatoires (*).');
+      return;
+    }
+    document.getElementById('pfFormCard').style.display = 'none';
+    document.getElementById('pfSuccessCard').classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
