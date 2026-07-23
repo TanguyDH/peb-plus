@@ -1,30 +1,77 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, Mail, Clock, CheckCircle2 } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+
+type FormState = {
+  nom: string;
+  email: string;
+  telephone: string;
+  adresse: string;
+  type: string;
+  surface: string;
+  service: string;
+  message: string;
+};
+
+const INITIAL_FORM: FormState = {
+  nom: "",
+  email: "",
+  telephone: "",
+  adresse: "",
+  type: "maison",
+  surface: "",
+  service: "certificat",
+  message: "",
+};
 
 export default function RendezVousPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({
-    nom: "",
-    email: "",
-    telephone: "",
-    adresse: "",
-    type: "maison",
-    surface: "",
-    service: "certificat",
-    message: "",
-  });
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // In production: send to API / CRM
-    setSubmitted(true);
+    setStatus("loading");
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorMessage(data.error ?? "Une erreur est survenue. Veuillez réessayer.");
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+    } catch {
+      setErrorMessage("Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.");
+      setStatus("error");
+    }
   }
+
+  const inputClass = "w-full px-4 py-3 rounded-sm text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-green-700/20";
+  const inputStyle = {
+    background: "var(--cream)",
+    border: "1px solid rgba(26,60,46,0.15)",
+    fontFamily: "var(--font-body)",
+    color: "var(--charcoal)",
+  };
+  const labelStyle = {
+    color: "var(--charcoal-mid)",
+    fontFamily: "var(--font-body)",
+  };
 
   return (
     <>
@@ -59,20 +106,28 @@ export default function RendezVousPage() {
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="grid lg:grid-cols-3 gap-12 lg:gap-16">
 
-            {/* Form */}
+            {/* Form column */}
             <div className="lg:col-span-2">
-              {submitted ? (
+              {status === "success" ? (
                 <div
                   className="p-12 rounded-sm text-center"
                   style={{ background: "var(--white)", border: "1px solid rgba(26,60,46,0.07)" }}
                 >
                   <CheckCircle2 size={48} style={{ color: "var(--green-mid)", margin: "0 auto 24px" }} />
                   <h2 className="text-3xl font-light mb-4" style={{ fontFamily: "var(--font-display)" }}>
-                    Demande envoyée !
+                    Demande envoyée&nbsp;!
                   </h2>
-                  <p className="text-base leading-relaxed" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
-                    Merci pour votre demande. Nous vous contacterons dans les 24 heures ouvrables avec une offre personnalisée.
+                  <p className="text-base leading-relaxed mb-6" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                    Merci pour votre demande. Un email de confirmation vient d&apos;être envoyé à{" "}
+                    <strong>{form.email}</strong>. Thibault vous contactera dans les 24 heures ouvrables.
                   </p>
+                  <button
+                    onClick={() => { setForm(INITIAL_FORM); setStatus("idle"); }}
+                    className="text-sm underline opacity-50 hover:opacity-100 transition-opacity"
+                    style={{ fontFamily: "var(--font-body)", color: "var(--charcoal-mid)" }}
+                  >
+                    Envoyer une nouvelle demande
+                  </button>
                 </div>
               ) : (
                 <form
@@ -84,10 +139,10 @@ export default function RendezVousPage() {
                     Votre demande
                   </h2>
 
-                  {/* Personal info */}
+                  {/* Nom + Email */}
                   <div className="grid sm:grid-cols-2 gap-5 mb-5">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Nom complet *
                       </label>
                       <input
@@ -97,17 +152,12 @@ export default function RendezVousPage() {
                         value={form.nom}
                         onChange={handleChange}
                         placeholder="Jean Dupont"
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none transition-all duration-200 focus:ring-2"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        className={inputClass}
+                        style={inputStyle}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Email *
                       </label>
                       <input
@@ -117,20 +167,16 @@ export default function RendezVousPage() {
                         value={form.email}
                         onChange={handleChange}
                         placeholder="jean@exemple.be"
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none transition-all duration-200"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        className={inputClass}
+                        style={inputStyle}
                       />
                     </div>
                   </div>
 
+                  {/* Téléphone + Type */}
                   <div className="grid sm:grid-cols-2 gap-5 mb-5">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Téléphone
                       </label>
                       <input
@@ -139,30 +185,20 @@ export default function RendezVousPage() {
                         value={form.telephone}
                         onChange={handleChange}
                         placeholder="+32 4XX XX XX XX"
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        className={inputClass}
+                        style={inputStyle}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Type de bien
                       </label>
                       <select
                         name="type"
                         value={form.type}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none appearance-none"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        className={inputClass + " appearance-none"}
+                        style={inputStyle}
                       >
                         <option value="maison">Maison unifamiliale</option>
                         <option value="appartement">Appartement</option>
@@ -172,8 +208,9 @@ export default function RendezVousPage() {
                     </div>
                   </div>
 
+                  {/* Adresse */}
                   <div className="mb-5">
-                    <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                    <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                       Adresse du bien *
                     </label>
                     <input
@@ -183,19 +220,15 @@ export default function RendezVousPage() {
                       value={form.adresse}
                       onChange={handleChange}
                       placeholder="Rue de l'exemple 1, 4000 Liège"
-                      className="w-full px-4 py-3 rounded-sm text-sm outline-none"
-                      style={{
-                        background: "var(--cream)",
-                        border: "1px solid rgba(26,60,46,0.15)",
-                        fontFamily: "var(--font-body)",
-                        color: "var(--charcoal)",
-                      }}
+                      className={inputClass}
+                      style={inputStyle}
                     />
                   </div>
 
+                  {/* Surface + Service */}
                   <div className="grid sm:grid-cols-2 gap-5 mb-5">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Surface approximative (m²)
                       </label>
                       <input
@@ -204,30 +237,21 @@ export default function RendezVousPage() {
                         value={form.surface}
                         onChange={handleChange}
                         placeholder="120"
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        min="0"
+                        className={inputClass}
+                        style={inputStyle}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                      <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                         Service souhaité
                       </label>
                       <select
                         name="service"
                         value={form.service}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-sm text-sm outline-none appearance-none"
-                        style={{
-                          background: "var(--cream)",
-                          border: "1px solid rgba(26,60,46,0.15)",
-                          fontFamily: "var(--font-body)",
-                          color: "var(--charcoal)",
-                        }}
+                        className={inputClass + " appearance-none"}
+                        style={inputStyle}
                       >
                         <option value="certificat">Certificat PEB</option>
                         <option value="optimisation">Optimisation PEB avant travaux</option>
@@ -237,8 +261,9 @@ export default function RendezVousPage() {
                     </div>
                   </div>
 
+                  {/* Message */}
                   <div className="mb-8">
-                    <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                    <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={labelStyle}>
                       Message (optionnel)
                     </label>
                     <textarea
@@ -247,19 +272,39 @@ export default function RendezVousPage() {
                       onChange={handleChange}
                       rows={4}
                       placeholder="Informations complémentaires, date souhaitée, urgence..."
-                      className="w-full px-4 py-3 rounded-sm text-sm outline-none resize-none"
-                      style={{
-                        background: "var(--cream)",
-                        border: "1px solid rgba(26,60,46,0.15)",
-                        fontFamily: "var(--font-body)",
-                        color: "var(--charcoal)",
-                      }}
+                      className={inputClass + " resize-none"}
+                      style={inputStyle}
                     />
                   </div>
 
-                  <button type="submit" className="btn-primary w-full text-center">
-                    <span>Envoyer ma demande</span>
+                  {/* Error banner */}
+                  {status === "error" && errorMessage && (
+                    <div
+                      className="flex items-start gap-3 mb-6 px-4 py-3 rounded-sm"
+                      style={{ background: "rgba(185,28,28,0.06)", border: "1px solid rgba(185,28,28,0.15)" }}
+                    >
+                      <AlertCircle size={16} className="shrink-0 mt-0.5" style={{ color: "#B91C1C" }} />
+                      <p className="text-sm" style={{ color: "#B91C1C", fontFamily: "var(--font-body)" }}>
+                        {errorMessage}
+                      </p>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={status === "loading"}
+                    className="btn-primary w-full text-center flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    {status === "loading" ? (
+                      <>
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Envoi en cours…</span>
+                      </>
+                    ) : (
+                      <span>Envoyer ma demande</span>
+                    )}
                   </button>
+
                   <p className="text-xs text-center mt-4 opacity-50" style={{ fontFamily: "var(--font-body)" }}>
                     Réponse garantie sous 24 heures ouvrables. Aucun engagement.
                   </p>
@@ -333,6 +378,7 @@ export default function RendezVousPage() {
                 </p>
               </div>
             </div>
+
           </div>
         </div>
       </section>
