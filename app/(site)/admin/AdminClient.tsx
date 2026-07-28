@@ -27,6 +27,7 @@ export type AdminVideo = {
   cloudflare_video_id: string
   order_index: number
   duration_seconds: number | null
+  notes: string | null
 }
 
 export type AdminUser = {
@@ -413,6 +414,7 @@ type VideoFormState = {
   cloudflare_video_id: string
   order_index: string
   duration_seconds: string
+  notes: string
 }
 
 function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: AdminFormation[] }) {
@@ -429,6 +431,7 @@ function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: A
     cloudflare_video_id: '',
     order_index: '1',
     duration_seconds: '',
+    notes: '',
   })
 
   function handleFormChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -446,7 +449,7 @@ function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: A
         setFeedback({ msg: (res as { error: string }).error, ok: false })
       } else {
         setFeedback({ msg: 'Vidéo ajoutée avec succès.', ok: true })
-        setForm(prev => ({ ...prev, title: '', cloudflare_video_id: '', duration_seconds: '' }))
+        setForm(prev => ({ ...prev, title: '', cloudflare_video_id: '', duration_seconds: '', notes: '' }))
         router.refresh()
       }
     })
@@ -576,6 +579,21 @@ function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: A
                 style={inputStyle}
               />
             </div>
+
+            <div className="lg:col-span-3 sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                Notes (admin)
+              </label>
+              <textarea
+                name="notes"
+                value={form.notes}
+                onChange={e => setForm(prev => ({ ...prev, notes: e.target.value }))}
+                rows={2}
+                placeholder="Ressources à partager, points importants, instructions de tournage…"
+                className="w-full px-3 py-2 text-sm outline-none resize-none"
+                style={inputStyle}
+              />
+            </div>
           </div>
 
           <button
@@ -621,6 +639,7 @@ function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: A
                   <Th>Titre</Th>
                   <Th>Cloudflare Video ID</Th>
                   <Th>Durée</Th>
+                  <Th>Notes</Th>
                   <Th></Th>
                 </tr>
               </thead>
@@ -640,6 +659,12 @@ function VideosTab({ videos, formations }: { videos: AdminVideo[]; formations: A
                     <Td>{v.title}</Td>
                     <Td mono>{v.cloudflare_video_id}</Td>
                     <Td>{fmtDuration(v.duration_seconds)}</Td>
+                    <Td>
+                      {v.notes
+                        ? <span title={v.notes} style={{ color: 'var(--charcoal-mid)' }}>{v.notes.length > 40 ? v.notes.slice(0, 40) + '…' : v.notes}</span>
+                        : <span style={{ color: 'var(--gray-warm)' }}>—</span>
+                      }
+                    </Td>
                     <Td>
                       <button
                         onClick={() => handleDelete(v.id)}

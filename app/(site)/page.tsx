@@ -88,14 +88,71 @@ export default function HomePage() {
           }}
         />
 
-        {/* Decorative arc */}
-        <div
-          className="absolute right-0 top-0 bottom-0 w-1/2 pointer-events-none hidden lg:block"
-          style={{
-            background: "radial-gradient(ellipse 100% 100% at 100% 50%, rgba(82,183,136,0.06) 0%, transparent 70%)",
-            borderLeft: "1px solid rgba(248,244,238,0.04)",
-          }}
-        />
+        {/* ── Éléments décoratifs animés ── */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+
+          {/* Grille de points */}
+          <svg className="absolute inset-0 w-full h-full" style={{ opacity: 0.045 }}>
+            <defs>
+              <pattern id="hero-dots" x="0" y="0" width="48" height="48" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.5" fill="white" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hero-dots)" />
+          </svg>
+
+          {/* Maison wireframe — desktop uniquement */}
+          <svg
+            className="absolute hidden lg:block"
+            style={{ right: '-1%', bottom: '-3%', opacity: 0.08 }}
+            width="560" height="480"
+            viewBox="0 0 560 480"
+            fill="none"
+          >
+            {/* Corps */}
+            <path d="M80 240 L80 440 L480 440 L480 240" stroke="white" strokeWidth="1.5" strokeDasharray="2000" strokeDashoffset="2000" style={{ animation: 'drawIn 3s ease forwards 0.8s' }} />
+            {/* Toit */}
+            <path d="M40 240 L280 60 L520 240" stroke="white" strokeWidth="1.5" strokeDasharray="2000" strokeDashoffset="2000" style={{ animation: 'drawIn 2.5s ease forwards 0.3s' }} />
+            {/* Cheminée */}
+            <path d="M390 100 L390 170 L430 170 L430 100" stroke="white" strokeWidth="1.2" strokeDasharray="500" strokeDashoffset="500" style={{ animation: 'drawIn 1.5s ease forwards 2.8s' }} />
+            {/* Porte */}
+            <path d="M220 340 L220 440 L310 440 L310 340 Z" stroke="white" strokeWidth="1" strokeDasharray="500" strokeDashoffset="500" style={{ animation: 'drawIn 1.5s ease forwards 1.8s' }} />
+            <line x1="265" y1="340" x2="265" y2="440" stroke="white" strokeWidth="0.8" strokeDasharray="200" strokeDashoffset="200" style={{ animation: 'drawIn 0.8s ease forwards 2.4s' }} />
+            <circle cx="298" cy="390" r="5" stroke="white" strokeWidth="1" strokeDasharray="40" strokeDashoffset="40" style={{ animation: 'drawIn 0.5s ease forwards 2.8s' }} />
+            {/* Fenêtre gauche */}
+            <rect x="100" y="270" width="90" height="70" stroke="white" strokeWidth="1" strokeDasharray="400" strokeDashoffset="400" style={{ animation: 'drawIn 1.5s ease forwards 2s' }} />
+            <line x1="145" y1="270" x2="145" y2="340" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.6s' }} />
+            <line x1="100" y1="305" x2="190" y2="305" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.6s' }} />
+            {/* Fenêtre droite */}
+            <rect x="370" y="270" width="90" height="70" stroke="white" strokeWidth="1" strokeDasharray="400" strokeDashoffset="400" style={{ animation: 'drawIn 1.5s ease forwards 2.2s' }} />
+            <line x1="415" y1="270" x2="415" y2="340" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.8s' }} />
+            <line x1="370" y1="305" x2="460" y2="305" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.8s' }} />
+            {/* Panneaux solaires */}
+            <path d="M155 155 L200 120 L245 155" stroke="rgba(201,151,42,0.8)" strokeWidth="1" strokeDasharray="200" strokeDashoffset="200" style={{ animation: 'drawIn 1s ease forwards 3.2s' }} />
+            <line x1="177" y1="120" x2="177" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
+            <line x1="200" y1="120" x2="200" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
+            <line x1="223" y1="120" x2="223" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
+            {/* Lignes énergie */}
+            <path d="M480 320 Q530 300 555 320 Q530 340 480 320Z" stroke="rgba(201,151,42,0.5)" strokeWidth="0.8" strokeDasharray="200" strokeDashoffset="200" fill="none" style={{ animation: 'drawIn 1s ease forwards 4s' }} />
+            <path d="M480 360 Q540 340 560 360" stroke="rgba(201,151,42,0.3)" strokeWidth="0.8" strokeDasharray="150" strokeDashoffset="150" style={{ animation: 'drawIn 0.8s ease forwards 4.2s' }} />
+          </svg>
+
+          {/* Éléments flottants */}
+          <div className="absolute" style={{ top: '18%', left: '52%', width: 22, height: 22, border: '1.5px solid rgba(255,255,255,0.12)', borderRadius: 3, animation: 'heroFloat1 7s ease-in-out infinite' }} />
+          <div className="absolute" style={{ top: '65%', left: '44%', width: 12, height: 12, border: '1px solid rgba(201,151,42,0.35)', transform: 'rotate(45deg)', animation: 'heroFloat2 9s ease-in-out infinite 1.5s' }} />
+          <div className="absolute" style={{ top: '30%', left: '72%', width: 44, height: 44, border: '1px solid rgba(82,183,136,0.18)', borderRadius: '50%', animation: 'heroFloat3 11s ease-in-out infinite 0.8s' }} />
+          <div className="absolute" style={{ top: '55%', left: '60%', width: 7, height: 7, background: 'rgba(201,151,42,0.45)', borderRadius: '50%', animation: 'heroPulse 4.5s ease-in-out infinite 2s' }} />
+          <div className="absolute" style={{ top: '42%', left: '82%', width: 5, height: 5, background: 'rgba(82,183,136,0.55)', borderRadius: '50%', animation: 'heroPulse 5.5s ease-in-out infinite 0.3s' }} />
+          <div className="absolute" style={{ top: '78%', left: '55%', width: 18, height: 18, border: '1px solid rgba(255,255,255,0.08)', borderRadius: 2, transform: 'rotate(20deg)', animation: 'heroFloat1 8s ease-in-out infinite 3s' }} />
+
+          {/* Lignes pointillées */}
+          <svg className="absolute" style={{ top: '22%', left: '48%', opacity: 0.08 }} width="220" height="2">
+            <line x1="0" y1="1" x2="220" y2="1" stroke="white" strokeWidth="1" strokeDasharray="5 9" />
+          </svg>
+          <svg className="absolute" style={{ bottom: '32%', left: '40%', opacity: 0.06, transform: 'rotate(-18deg)' }} width="160" height="2">
+            <line x1="0" y1="1" x2="160" y2="1" stroke="white" strokeWidth="1" strokeDasharray="4 7" />
+          </svg>
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-36 pb-24 lg:pt-44 lg:pb-32">
           <div className="max-w-3xl">
@@ -222,39 +279,41 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Right: visual */}
+            {/* Right: vidéo YouTube */}
             <div className="relative">
               <div
-                className="aspect-[4/5] rounded-sm relative overflow-hidden"
-                style={{ background: "var(--green-pale)", border: "1px solid rgba(26,60,46,0.08)" }}
+                className="relative w-full overflow-hidden rounded-sm"
+                style={{
+                  aspectRatio: "16/9",
+                  boxShadow: "0 24px 64px rgba(26,60,46,0.18)",
+                  border: "1px solid rgba(26,60,46,0.08)",
+                }}
               >
-                {/* Placeholder portrait */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 opacity-40">
-                  <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-                    <circle cx="40" cy="30" r="20" fill="var(--green-mid)" />
-                    <path d="M10 75 C10 55 70 55 70 75" fill="var(--green-mid)" />
-                  </svg>
-                  <span className="text-xs uppercase tracking-widest" style={{ fontFamily: "var(--font-body)", color: "var(--green-mid)" }}>
-                    Thibault De Herdt
-                  </span>
-                </div>
-                {/* Decorative label */}
-                <div
-                  className="absolute bottom-6 left-6 right-6 p-5 rounded-sm"
-                  style={{ background: "rgba(26,60,46,0.88)", backdropFilter: "blur(8px)" }}
-                >
-                  <p className="text-sm italic leading-relaxed" style={{ color: "rgba(248,244,238,0.85)", fontFamily: "var(--font-display)" }}>
-                    &ldquo;Chaque bien mérite une évaluation honnête et approfondie. C&apos;est ce que je m&apos;engage à offrir.&rdquo;
-                  </p>
-                  <p className="text-xs mt-3 opacity-60" style={{ color: "var(--cream)", fontFamily: "var(--font-body)" }}>
-                    — Thibault De Herdt, fondateur
-                  </p>
-                </div>
+                <iframe
+                  src="https://www.youtube.com/embed/5-hmtxx_waE"
+                  title="Comment optimiser son certificat PEB — Thibault De Herdt"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                  style={{ border: "none" }}
+                />
+              </div>
+              {/* Citation sous la vidéo */}
+              <div
+                className="mt-4 px-5 py-4 rounded-sm"
+                style={{ background: "rgba(26,60,46,0.05)", border: "1px solid rgba(26,60,46,0.07)" }}
+              >
+                <p className="text-sm italic leading-relaxed" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-display)" }}>
+                  &ldquo;Chaque bien mérite une évaluation honnête et approfondie. C&apos;est ce que je m&apos;engage à offrir.&rdquo;
+                </p>
+                <p className="text-xs mt-2" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>
+                  — Thibault De Herdt, fondateur
+                </p>
               </div>
               {/* Offset accent box */}
               <div
                 className="absolute -bottom-4 -right-4 w-32 h-32 rounded-sm -z-10"
-                style={{ background: "var(--gold)", opacity: 0.15 }}
+                style={{ background: "var(--gold)", opacity: 0.12 }}
               />
             </div>
           </div>
@@ -381,7 +440,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+        <style>{`
+          @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+          @keyframes drawIn { from { stroke-dashoffset: var(--dash, 2000); } to { stroke-dashoffset: 0; } }
+          @keyframes heroFloat1 { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-18px) rotate(10deg); } }
+          @keyframes heroFloat2 { 0%,100% { transform: rotate(45deg) translateY(0); } 50% { transform: rotate(58deg) translateY(-14px); } }
+          @keyframes heroFloat3 { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-22px) scale(1.06); } }
+          @keyframes heroPulse { 0%,100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.75; transform: scale(1.5); } }
+        `}</style>
       </section>
 
       {/* ── TESTIMONIALS ── */}

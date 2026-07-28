@@ -55,6 +55,7 @@ export async function addVideo(formData: FormData) {
   const order_index = parseInt(formData.get('order_index') as string, 10)
   const dur = formData.get('duration_seconds') as string
   const duration_seconds = dur ? parseInt(dur, 10) : null
+  const notes = (formData.get('notes') as string)?.trim() || null
 
   if (!formation_id || !title || !cloudflare_video_id || isNaN(order_index)) {
     return { error: 'Champs requis manquants' }
@@ -66,6 +67,7 @@ export async function addVideo(formData: FormData) {
     cloudflare_video_id,
     order_index,
     duration_seconds: duration_seconds && !isNaN(duration_seconds) ? duration_seconds : null,
+    notes,
   })
 
   if (error) return { error: error.message }

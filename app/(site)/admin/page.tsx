@@ -47,7 +47,7 @@ export default async function AdminPage() {
 
     admin
       .from('formation_videos')
-      .select('id, formation_id, title, cloudflare_video_id, order_index, duration_seconds')
+      .select('id, formation_id, title, cloudflare_video_id, order_index, duration_seconds, notes')
       .order('formation_id')
       .order('order_index'),
 

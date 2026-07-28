@@ -50,8 +50,8 @@ export default async function FormationVideosPage({ params, searchParams }: Prop
     redirect(`/formations/${id}`)
   }
 
-  // Charge la formation et les vidéos en parallèle
-  const [{ data: formation }, { data: videos }] = await Promise.all([
+  // Charge la formation, les vidéos et la progression en parallèle
+  const [{ data: formation }, { data: videos }, { data: progressRows }] = await Promise.all([
     supabase
       .from('formations')
       .select('id, title')
@@ -62,9 +62,22 @@ export default async function FormationVideosPage({ params, searchParams }: Prop
       .select('id, title, cloudflare_video_id, order_index, duration_seconds')
       .eq('formation_id', id)
       .order('order_index', { ascending: true }),
+    supabase
+      .from('video_progress')
+      .select('formation_video_id, current_time_seconds, completed')
+      .eq('user_id', user.id),
   ])
 
   if (!formation) redirect('/formations')
+
+  // Construit la map de progression { video_id: { currentTime, completed } }
+  const initialProgress: Record<string, { currentTime: number; completed: boolean }> = {}
+  for (const p of progressRows ?? []) {
+    initialProgress[p.formation_video_id] = {
+      currentTime: p.current_time_seconds,
+      completed: p.completed,
+    }
+  }
 
   // Génère les tokens signés côté serveur — cloudflare_video_id jamais exposé au client
   const videoItems = (videos ?? []).map(v => ({
@@ -131,7 +144,7 @@ export default async function FormationVideosPage({ params, searchParams }: Prop
         </div>
       ) : (
         <div className="flex-1 overflow-hidden">
-          <VideoPlayer videos={videoItems} />
+          <VideoPlayer videos={videoItems} initialProgress={initialProgress} formationId={id} />
         </div>
       )}
     </div>

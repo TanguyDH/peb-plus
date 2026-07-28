@@ -29,10 +29,16 @@ function formatDuration(seconds: number | null): string {
 // Lecteur vidéo custom avec contrôles aux couleurs PEB+
 function CustomVideoPlayer({
   url,
+  initialTime = 0,
   onEnded,
+  onTimeUpdate,
+  onPause,
 }: {
   url: string
+  initialTime?: number
   onEnded: () => void
+  onTimeUpdate?: (t: number) => void
+  onPause?: (t: number) => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -66,13 +72,18 @@ function CustomVideoPlayer({
   }, [])
 
   useEffect(() => {
-    // Reset when URL changes
     setPlaying(false)
     setCurrentTime(0)
     setDuration(0)
     setBuffered(0)
     setShowControls(true)
-  }, [url])
+    // Restaure la position après chargement des métadonnées
+    const v = videoRef.current
+    if (!v || !initialTime) return
+    const onLoaded = () => { v.currentTime = initialTime }
+    v.addEventListener('loadedmetadata', onLoaded, { once: true })
+    return () => v.removeEventListener('loadedmetadata', onLoaded)
+  }, [url, initialTime])
 
   function togglePlay() {
     const v = videoRef.current
@@ -134,10 +145,18 @@ function CustomVideoPlayer({
         src={url}
         className="w-full h-full"
         style={{ display: 'block' }}
-        onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)}
+        onTimeUpdate={e => {
+          const t = e.currentTarget.currentTime
+          setCurrentTime(t)
+          onTimeUpdate?.(t)
+        }}
         onDurationChange={e => setDuration(e.currentTarget.duration)}
         onPlay={() => { setPlaying(true); scheduleHide() }}
-        onPause={() => { setPlaying(false); setShowControls(true) }}
+        onPause={e => {
+          setPlaying(false)
+          setShowControls(true)
+          onPause?.(e.currentTarget.currentTime)
+        }}
         onEnded={() => { setPlaying(false); setShowControls(true); onEnded() }}
         onProgress={e => {
           const v = e.currentTarget
@@ -289,13 +308,59 @@ function CustomVideoPlayer({
   )
 }
 
-export function VideoPlayer({ videos }: { videos: VideoItem[] }) {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [watched, setWatched] = useState<Set<number>>(new Set())
+export type VideoProgress = Record<string, { currentTime: number; completed: boolean }>
+
+export function VideoPlayer({
+  videos,
+  initialProgress = {},
+  formationId,
+}: {
+  videos: VideoItem[]
+  initialProgress?: VideoProgress
+  formationId?: string
+}) {
+  // Restaure la dernière vidéo en cours (non terminée avec du temps > 5s)
+  const initialIndex = (() => {
+    for (let i = videos.length - 1; i >= 0; i--) {
+      const p = initialProgress[videos[i].id]
+      if (p && !p.completed && p.currentTime > 5) return i
+    }
+    return 0
+  })()
+
+  const [activeIndex, setActiveIndex] = useState(initialIndex)
+  const [watched, setWatched] = useState<Set<number>>(() => {
+    const set = new Set<number>()
+    videos.forEach((v, i) => {
+      if (initialProgress[v.id]?.completed) set.add(i)
+    })
+    return set
+  })
+
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function saveProgress(videoId: string, currentTime: number, completed: boolean) {
+    fetch('/api/videos/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ formation_video_id: videoId, current_time_seconds: currentTime, completed }),
+    }).catch(() => {})
+  }
+
+  function scheduleSave(videoId: string, currentTime: number, completed: boolean) {
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => saveProgress(videoId, currentTime, completed), 10_000)
+  }
+
+  function flushSave(videoId: string, currentTime: number, completed: boolean) {
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveProgress(videoId, currentTime, completed)
+  }
 
   const current = videos[activeIndex]
 
   function handleEnded() {
+    flushSave(current.id, current.duration_seconds ?? 0, true)
     setWatched(prev => new Set(prev).add(activeIndex))
     if (activeIndex < videos.length - 1) {
       setActiveIndex(activeIndex + 1)
@@ -452,7 +517,14 @@ export function VideoPlayer({ videos }: { videos: VideoItem[] }) {
         <div className="flex-1 min-h-0 flex items-center justify-center" style={{ background: '#000' }}>
           <div className="w-full h-full" style={{ aspectRatio: '16/9', maxHeight: '100%', maxWidth: '100%' }}>
             {current.url.startsWith('http') ? (
-              <CustomVideoPlayer key={current.url} url={current.url} onEnded={handleEnded} />
+              <CustomVideoPlayer
+                key={current.id}
+                url={current.url}
+                initialTime={initialProgress[current.id]?.currentTime ?? 0}
+                onEnded={handleEnded}
+                onTimeUpdate={t => scheduleSave(current.id, t, false)}
+                onPause={t => flushSave(current.id, t, false)}
+              />
             ) : (
               <Stream
                 src={current.url}
