@@ -8,7 +8,7 @@ import { Menu, X, User } from 'lucide-react'
 const navLinks = [
   { href: '/certificat-peb', label: 'Certificat PEB' },
   { href: '/optimisation-peb', label: 'Optimisation PEB' },
-  { href: '/formations', label: 'Formations' },
+  { href: '/formation', label: 'Formation' },
 ]
 
 export function HeaderClient({ isLoggedIn }: { isLoggedIn: boolean }) {

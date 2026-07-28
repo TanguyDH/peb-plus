@@ -6,7 +6,7 @@ import {
   Eye, EyeOff, Trash2, Plus, ChevronDown, ChevronUp,
   CheckCircle2, Clock, RefreshCw, AlertCircle, Loader2,
 } from 'lucide-react'
-import { toggleFormationPublished, addVideo, deleteVideo } from './actions'
+import { toggleFormationPublished, addVideo, deleteVideo, createFormation } from './actions'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -135,11 +135,25 @@ function Toast({ msg, ok }: { msg: string; ok: boolean }) {
 
 // ─── Tab: Formations ──────────────────────────────────────────────────────────
 
+const EMPTY_FORMATION_FORM = {
+  id: '', title: '', description: '', price_euros: '', stripe_price_id: '',
+}
+
 function FormationsTab({ formations }: { formations: AdminFormation[] }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [feedback, setFeedback] = useState<{ msg: string; ok: boolean } | null>(null)
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [createForm, setCreateForm] = useState(EMPTY_FORMATION_FORM)
+
+  const inputStyle = {
+    background: 'var(--cream)',
+    border: '1px solid rgba(26,60,46,0.15)',
+    fontFamily: 'var(--font-body)',
+    color: 'var(--charcoal)',
+    borderRadius: '2px',
+  }
 
   async function handleToggle(id: string, current: boolean) {
     setTogglingId(id)
@@ -149,18 +163,174 @@ function FormationsTab({ formations }: { formations: AdminFormation[] }) {
       if ('error' in res) {
         setFeedback({ msg: (res as { error: string }).error, ok: false })
       } else {
-        setFeedback({ msg: `Statut mis à jour.`, ok: true })
+        setFeedback({ msg: 'Statut mis à jour.', ok: true })
         router.refresh()
       }
       setTogglingId(null)
     })
   }
 
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault()
+    setFeedback(null)
+    const fd = new FormData()
+    Object.entries(createForm).forEach(([k, v]) => fd.set(k, v))
+    startTransition(async () => {
+      const res = await createFormation(fd)
+      if ('error' in res) {
+        setFeedback({ msg: (res as { error: string }).error, ok: false })
+      } else {
+        setFeedback({ msg: 'Formation créée (brouillon). Publiez-la quand elle est prête.', ok: true })
+        setCreateForm(EMPTY_FORMATION_FORM)
+        setShowCreateForm(false)
+        router.refresh()
+      }
+    })
+  }
+
   return (
-    <div>
-      <SectionTitle>Formations ({formations.length})</SectionTitle>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <SectionTitle>Formations ({formations.length})</SectionTitle>
+        <button
+          onClick={() => { setShowCreateForm(v => !v); setFeedback(null) }}
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-sm transition-colors"
+          style={{
+            background: showCreateForm ? 'var(--cream-dark)' : 'var(--green-deep)',
+            color: showCreateForm ? 'var(--charcoal-mid)' : 'var(--cream)',
+            fontFamily: 'var(--font-body)',
+            border: 'none',
+            cursor: 'pointer',
+          }}
+        >
+          <Plus size={14} />
+          {showCreateForm ? 'Annuler' : 'Nouvelle formation'}
+        </button>
+      </div>
+
       {feedback && <Toast msg={feedback.msg} ok={feedback.ok} />}
 
+      {/* Formulaire de création */}
+      {showCreateForm && (
+        <Card>
+          <div className="px-5 py-4 border-b" style={{ borderColor: 'rgba(26,60,46,0.07)', background: 'var(--cream)' }}>
+            <h3 className="text-sm font-semibold" style={{ fontFamily: 'var(--font-body)', color: 'var(--green-deep)' }}>
+              Nouvelle formation
+            </h3>
+          </div>
+          <form onSubmit={handleCreate} className="p-5">
+            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Titre *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={createForm.title}
+                  onChange={e => setCreateForm(p => ({ ...p, title: e.target.value }))}
+                  placeholder="Optimiser son PEB"
+                  className="w-full px-3 py-2 text-sm outline-none"
+                  style={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  ID (slug) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={createForm.id}
+                  onChange={e => setCreateForm(p => ({ ...p, id: e.target.value.toLowerCase().replace(/\s+/g, '-') }))}
+                  placeholder="optimiser-son-peb"
+                  className="w-full px-3 py-2 text-sm font-mono outline-none"
+                  style={inputStyle}
+                />
+                <p className="text-xs mt-1" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Identifiant unique, sans espaces ni accents
+                </p>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={createForm.description}
+                  onChange={e => setCreateForm(p => ({ ...p, description: e.target.value }))}
+                  placeholder="Courte description affichée sur la page formation…"
+                  className="w-full px-3 py-2 text-sm outline-none resize-none"
+                  style={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Prix TTC (€) *
+                </label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  step="0.01"
+                  value={createForm.price_euros}
+                  onChange={e => setCreateForm(p => ({ ...p, price_euros: e.target.value }))}
+                  placeholder="49.00"
+                  className="w-full px-3 py-2 text-sm outline-none"
+                  style={inputStyle}
+                />
+                <p className="text-xs mt-1" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  TVA 21% gérée par Stripe Tax
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Stripe Price ID *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={createForm.stripe_price_id}
+                  onChange={e => setCreateForm(p => ({ ...p, stripe_price_id: e.target.value.trim() }))}
+                  placeholder="price_1ABC…"
+                  className="w-full px-3 py-2 text-sm font-mono outline-none"
+                  style={inputStyle}
+                />
+                <p className="text-xs mt-1" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                  Créez d'abord le produit sur{' '}
+                  <a href="https://dashboard.stripe.com/products" target="_blank" rel="noreferrer"
+                    className="underline" style={{ color: 'var(--green-mid)' }}>
+                    dashboard.stripe.com/products
+                  </a>
+                </p>
+              </div>
+
+            </div>
+
+            <div className="flex items-center gap-3 pt-2" style={{ borderTop: '1px solid rgba(26,60,46,0.07)' }}>
+              <button
+                type="submit"
+                disabled={pending}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-sm disabled:opacity-60"
+                style={{ background: 'var(--green-deep)', color: 'var(--cream)', fontFamily: 'var(--font-body)', cursor: 'pointer', border: 'none' }}
+              >
+                {pending ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
+                Créer (brouillon)
+              </button>
+              <p className="text-xs" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
+                La formation sera créée en brouillon — publiez-la ensuite dans le tableau.
+              </p>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {/* Tableau des formations existantes */}
       <Card>
         <table className="w-full">
           <thead style={{ background: 'var(--cream)' }}>
@@ -178,7 +348,7 @@ function FormationsTab({ formations }: { formations: AdminFormation[] }) {
             {formations.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-sm" style={{ color: 'var(--gray-warm)', fontFamily: 'var(--font-body)' }}>
-                  Aucune formation
+                  Aucune formation — créez-en une avec le bouton ci-dessus.
                 </td>
               </tr>
             )}

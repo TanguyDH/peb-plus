@@ -15,6 +15,11 @@ function base64url(value: string | Buffer): string {
  * @cloudflare/stream-react, qui construit l'URL iframe depuis ce token.
  */
 export function generateSignedUrl(videoId: string): string {
+  // Fallback de développement : si la valeur ressemble à une URL, on la retourne telle quelle
+  if (videoId.startsWith('http://') || videoId.startsWith('https://')) {
+    return videoId
+  }
+
   const keyId = process.env.CLOUDFLARE_STREAM_SIGNING_KEY_ID!
   const privateKeyBase64 = process.env.CLOUDFLARE_STREAM_SIGNING_PRIVATE_KEY!
 

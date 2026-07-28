@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { generateSignedUrl } from '@/lib/cloudflare-stream'
 import { VideoPlayer } from '@/components/VideoPlayer'
+import { ProcessingScreen } from './ProcessingScreen'
 import { ArrowLeft, CheckCircle2, Play } from 'lucide-react'
 import type { Metadata } from 'next'
 
@@ -40,7 +41,14 @@ export default async function FormationVideosPage({ params, searchParams }: Prop
     .eq('formation_id', id)
     .maybeSingle()
 
-  if (!access) redirect(`/formations/${id}`)
+  if (!access) {
+    // Si on arrive depuis Stripe (success=true), le webhook peut ne pas encore
+    // avoir inséré l'accès. On affiche un écran intermédiaire qui se recharge.
+    if (success === 'true') {
+      return <ProcessingScreen formationId={id} />
+    }
+    redirect(`/formations/${id}`)
+  }
 
   // Charge la formation et les vidéos en parallèle
   const [{ data: formation }, { data: videos }] = await Promise.all([
@@ -67,7 +75,7 @@ export default async function FormationVideosPage({ params, searchParams }: Prop
   }))
 
   return (
-    <div className="flex flex-col" style={{ background: 'var(--charcoal)', paddingTop: '64px' }}>
+    <div className="flex flex-col" style={{ background: 'var(--charcoal)', paddingTop: '64px', height: '100vh', overflow: 'hidden' }}>
 
       {/* Fil d'Ariane + titre sous le Header principal */}
       <div

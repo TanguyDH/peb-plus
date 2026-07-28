@@ -47,7 +47,7 @@ export function BuyButton({ formationId }: { formationId: string }) {
       <button
         onClick={handleBuy}
         disabled={loading}
-        className="btn-gold inline-flex items-center gap-3 w-full justify-center"
+        className="btn-gold w-full"
         style={{ opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
       >
         {!loading && <ShoppingCart size={16} />}

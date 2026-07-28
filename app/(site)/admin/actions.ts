@@ -10,6 +10,33 @@ function adminClient() {
   )
 }
 
+export async function createFormation(formData: FormData) {
+  const id = (formData.get('id') as string)?.trim().toLowerCase().replace(/\s+/g, '-')
+  const title = (formData.get('title') as string)?.trim()
+  const description = (formData.get('description') as string)?.trim() || null
+  const price_euros = parseFloat(formData.get('price_euros') as string)
+  const stripe_price_id = (formData.get('stripe_price_id') as string)?.trim()
+
+  if (!id || !title || isNaN(price_euros) || !stripe_price_id) {
+    return { error: 'Tous les champs obligatoires sont requis' }
+  }
+
+  const price_cents = Math.round(price_euros * 100)
+
+  const { error } = await adminClient().from('formations').insert({
+    id,
+    title,
+    description,
+    price_cents,
+    stripe_price_id,
+    is_published: false,
+  })
+
+  if (error) return { error: error.message }
+  revalidatePath('/admin')
+  return { success: true }
+}
+
 export async function toggleFormationPublished(formationId: string, current: boolean) {
   const { error } = await adminClient()
     .from('formations')

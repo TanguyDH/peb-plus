@@ -133,7 +133,10 @@ h1, h2, h3, h4 {
   padding: 0.875rem 2.25rem;
   border-radius: 2px;
   transition: all 0.3s ease;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -149,7 +152,8 @@ h1, h2, h3, h4 {
 .btn-primary:hover::before {
   transform: scaleX(1);
 }
-.btn-primary span {
+.btn-primary span,
+.btn-primary svg {
   position: relative;
   z-index: 1;
 }
@@ -183,7 +187,10 @@ h1, h2, h3, h4 {
   padding: 0.875rem 2.25rem;
   border-radius: 2px;
   transition: all 0.3s ease;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 .btn-gold:hover {
   background: #b8861f;

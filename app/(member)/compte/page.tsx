@@ -198,9 +198,10 @@ export default async function ComptePage() {
                         {/* CTA */}
                         <Link
                           href={`/formations/${formation.id}/videos`}
-                          className="btn-primary inline-flex items-center justify-center gap-2 w-full text-center"
+                          className="btn-primary w-full"
+                          style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                         >
-                          <Play size={14} />
+                          <Play size={14} style={{ flexShrink: 0 }} />
                           <span>Accéder aux vidéos</span>
                         </Link>
                       </div>

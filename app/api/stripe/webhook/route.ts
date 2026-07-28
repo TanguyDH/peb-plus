@@ -17,6 +17,7 @@ function createAdminClient() {
 }
 
 export async function POST(request: NextRequest) {
+  console.log('[webhook] POST reçu')
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
 
@@ -53,6 +54,9 @@ export async function POST(request: NextRequest) {
 }
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
+  console.log('[webhook] handleCheckoutCompleted appelé, session.id:', session.id)
+  console.log('[webhook] metadata:', JSON.stringify(session.metadata))
+
   const user_id = session.metadata?.user_id
   const formation_id = session.metadata?.formation_id
 
@@ -60,6 +64,8 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     console.error('[webhook] Métadonnées manquantes :', session.metadata)
     return
   }
+
+  console.log('[webhook] user_id:', user_id, '| formation_id:', formation_id)
 
   // payment_intent est un string dans un payload webhook (non expandé)
   const stripe_payment_intent =
@@ -79,6 +85,8 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (purchaseError) {
     console.error('[webhook] Erreur insert purchases :', purchaseError)
+  } else {
+    console.log('[webhook] purchases inséré OK')
   }
 
   // Débloque l'accès — upsert avec ignoreDuplicates pour gérer les doublons sans erreur
@@ -91,6 +99,8 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (accessError) {
     console.error('[webhook] Erreur upsert formation_access :', accessError)
+  } else {
+    console.log('[webhook] formation_access inséré OK')
   }
 
   // Récupère les infos utilisateur et la formation pour les emails

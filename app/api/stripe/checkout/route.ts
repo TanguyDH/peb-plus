@@ -58,6 +58,8 @@ export async function POST(request: NextRequest) {
       },
     })
 
+    console.log('[checkout] session.url:', session.url)
+    console.log('[checkout] session.id:', session.id)
     return NextResponse.json({ url: session.url })
   } catch (err) {
     console.error('[stripe/checkout]', err)

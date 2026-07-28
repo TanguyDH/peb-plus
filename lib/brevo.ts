@@ -1,7 +1,9 @@
 import { BrevoClient } from '@getbrevo/brevo'
 
 function createBrevoClient() {
-  return new BrevoClient({ apiKey: process.env.BREVO_API_KEY! })
+  const apiKey = process.env.BREVO_API_KEY
+  if (!apiKey) throw new Error('BREVO_API_KEY non définie')
+  return new BrevoClient({ apiKey })
 }
 
 const SENDER = { email: 'noreply@pebplus.be', name: 'PEB+' }
