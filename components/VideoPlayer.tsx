@@ -15,7 +15,7 @@ export type VideoItem = {
 }
 
 function formatTime(seconds: number): string {
-  if (isNaN(seconds)) return '0:00'
+  if (isNaN(seconds) || !isFinite(seconds)) return '0:00'
   const m = Math.floor(seconds / 60)
   const s = Math.floor(seconds % 60)
   return `${m}:${s.toString().padStart(2, '0')}`
@@ -26,7 +26,6 @@ function formatDuration(seconds: number | null): string {
   return formatTime(seconds)
 }
 
-// Lecteur vidéo custom avec contrôles aux couleurs PEB+
 function CustomVideoPlayer({
   url,
   initialTime = 0,
@@ -58,9 +57,9 @@ function CustomVideoPlayer({
   const scheduleHide = useCallback(() => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
     hideTimer.current = setTimeout(() => {
-      if (playing) setShowControls(false)
+      if (videoRef.current && !videoRef.current.paused) setShowControls(false)
     }, 3000)
-  }, [playing])
+  }, [])
 
   const showAndScheduleHide = useCallback(() => {
     setShowControls(true)
@@ -71,18 +70,32 @@ function CustomVideoPlayer({
     return () => { if (hideTimer.current) clearTimeout(hideTimer.current) }
   }, [])
 
+  // Restore position when video/initialTime changes
   useEffect(() => {
     setPlaying(false)
     setCurrentTime(0)
     setDuration(0)
     setBuffered(0)
     setShowControls(true)
-    // Restaure la position après chargement des métadonnées
+
     const v = videoRef.current
-    if (!v || !initialTime) return
-    const onLoaded = () => { v.currentTime = initialTime }
-    v.addEventListener('loadedmetadata', onLoaded, { once: true })
-    return () => v.removeEventListener('loadedmetadata', onLoaded)
+    if (!v || initialTime <= 0) return
+
+    const seekToInitial = () => {
+      // Only seek if we're not already near the target (avoids double-seek on canplay)
+      if (Math.abs(v.currentTime - initialTime) > 1) {
+        v.currentTime = initialTime
+      }
+    }
+
+    // If metadata already available (cached video), seek immediately
+    if (v.readyState >= HTMLVideoElement.HAVE_METADATA) {
+      seekToInitial()
+      return
+    }
+
+    v.addEventListener('loadedmetadata', seekToInitial, { once: true })
+    return () => v.removeEventListener('loadedmetadata', seekToInitial)
   }, [url, initialTime])
 
   function togglePlay() {
@@ -111,10 +124,11 @@ function CustomVideoPlayer({
   function handleProgressClick(e: React.MouseEvent<HTMLDivElement>) {
     const v = videoRef.current
     const bar = progressRef.current
-    if (!v || !bar || !duration) return
+    if (!v || !bar || !duration || !isFinite(duration)) return
     const rect = bar.getBoundingClientRect()
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
     v.currentTime = ratio * duration
+    setCurrentTime(ratio * duration)
   }
 
   function handleFullscreen() {
@@ -150,7 +164,10 @@ function CustomVideoPlayer({
           setCurrentTime(t)
           onTimeUpdate?.(t)
         }}
-        onDurationChange={e => setDuration(e.currentTarget.duration)}
+        onDurationChange={e => {
+          const d = e.currentTarget.duration
+          if (isFinite(d)) setDuration(d)
+        }}
         onPlay={() => { setPlaying(true); scheduleHide() }}
         onPause={e => {
           setPlaying(false)
@@ -160,7 +177,7 @@ function CustomVideoPlayer({
         onEnded={() => { setPlaying(false); setShowControls(true); onEnded() }}
         onProgress={e => {
           const v = e.currentTarget
-          if (v.buffered.length > 0 && v.duration) {
+          if (v.buffered.length > 0 && v.duration && isFinite(v.duration)) {
             setBuffered((v.buffered.end(v.buffered.length - 1) / v.duration) * 100)
           }
         }}
@@ -204,28 +221,26 @@ function CustomVideoPlayer({
         <div
           ref={progressRef}
           className="relative w-full mb-3 cursor-pointer"
-          style={{ height: 4 }}
+          style={{ height: 4, paddingTop: 4, paddingBottom: 4, marginTop: -4, marginBottom: 8, boxSizing: 'content-box' }}
           onClick={handleProgressClick}
-          onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.height = '6px' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.height = '4px' }}
         >
-          {/* Fond */}
-          <div className="absolute inset-0 rounded-full" style={{ background: 'rgba(255,255,255,0.2)' }} />
-          {/* Buffer */}
+          <div className="absolute inset-x-0 rounded-full" style={{ top: 4, height: 4, background: 'rgba(255,255,255,0.2)' }} />
           <div
             className="absolute inset-y-0 left-0 rounded-full"
-            style={{ width: `${buffered}%`, background: 'rgba(255,255,255,0.3)', transition: 'width 0.3s' }}
+            style={{ top: 4, height: 4, width: `${buffered}%`, background: 'rgba(255,255,255,0.3)', transition: 'width 0.3s' }}
           />
-          {/* Progress doré */}
           <div
-            className="absolute inset-y-0 left-0 rounded-full"
-            style={{ width: `${progress}%`, background: 'var(--gold)', transition: 'width 0.1s' }}
+            className="absolute left-0 rounded-full"
+            style={{ top: 4, height: 4, width: `${progress}%`, background: 'var(--gold)', transition: 'width 0.1s' }}
           />
-          {/* Curseur */}
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full"
+            className="absolute"
             style={{
-              left: `calc(${progress}% - 6px)`,
+              top: 2,
+              height: 8,
+              width: 8,
+              borderRadius: '50%',
+              left: `calc(${progress}% - 4px)`,
               background: 'var(--gold)',
               boxShadow: '0 0 6px rgba(201,151,42,0.6)',
               transition: 'left 0.1s',
@@ -235,7 +250,6 @@ function CustomVideoPlayer({
 
         {/* Contrôles */}
         <div className="flex items-center gap-4">
-          {/* Skip -10s */}
           <button
             onClick={() => skip(-10)}
             className="transition-opacity hover:opacity-100"
@@ -245,7 +259,6 @@ function CustomVideoPlayer({
             <SkipBack size={18} />
           </button>
 
-          {/* Play / Pause */}
           <button
             onClick={togglePlay}
             className="transition-opacity hover:opacity-100"
@@ -257,7 +270,6 @@ function CustomVideoPlayer({
             }
           </button>
 
-          {/* Skip +10s */}
           <button
             onClick={() => skip(10)}
             className="transition-opacity hover:opacity-100"
@@ -267,7 +279,6 @@ function CustomVideoPlayer({
             <SkipForward size={18} />
           </button>
 
-          {/* Temps */}
           <span
             className="text-xs tabular-nums select-none"
             style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'var(--font-body)' }}
@@ -277,7 +288,6 @@ function CustomVideoPlayer({
 
           <div className="flex-1" />
 
-          {/* Volume */}
           <div className="flex items-center gap-2">
             <button onClick={toggleMute} style={{ color: 'rgba(255,255,255,0.8)' }}>
               {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -289,12 +299,11 @@ function CustomVideoPlayer({
               step={0.05}
               value={muted ? 0 : volume}
               onChange={handleVolumeChange}
-              className="w-20 accent-amber-400"
+              className="w-20"
               style={{ accentColor: 'var(--gold)' }}
             />
           </div>
 
-          {/* Fullscreen */}
           <button
             onClick={handleFullscreen}
             style={{ color: 'rgba(255,255,255,0.8)' }}
@@ -319,11 +328,11 @@ export function VideoPlayer({
   initialProgress?: VideoProgress
   formationId?: string
 }) {
-  // Restaure la dernière vidéo en cours (non terminée avec du temps > 5s)
+  // Last in-progress video (not completed, watched more than 1 second)
   const initialIndex = (() => {
     for (let i = videos.length - 1; i >= 0; i--) {
       const p = initialProgress[videos[i].id]
-      if (p && !p.completed && p.currentTime > 5) return i
+      if (p && !p.completed && p.currentTime > 1) return i
     }
     return 0
   })()
@@ -337,34 +346,71 @@ export function VideoPlayer({
     return set
   })
 
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Refs for reliable access in async handlers (visibilitychange, beforeunload)
+  const activeIndexRef = useRef(activeIndex)
+  const currentTimeRef = useRef(0)
+  const lastSaveTimeRef = useRef(0)
+  const videosRef = useRef(videos)
 
-  function saveProgress(videoId: string, currentTime: number, completed: boolean) {
+  useEffect(() => { activeIndexRef.current = activeIndex }, [activeIndex])
+  useEffect(() => { videosRef.current = videos }, [videos])
+
+  function saveProgress(videoId: string, time: number, completed: boolean) {
     fetch('/api/videos/progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ formation_video_id: videoId, current_time_seconds: currentTime, completed }),
+      body: JSON.stringify({ formation_video_id: videoId, current_time_seconds: Math.floor(time), completed }),
     }).catch(() => {})
   }
 
-  function scheduleSave(videoId: string, currentTime: number, completed: boolean) {
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => saveProgress(videoId, currentTime, completed), 10_000)
+  // Save every 5s of real time (not debounced — debounce resets on every timeupdate and never fires)
+  function scheduleSave(videoId: string, time: number, completed: boolean) {
+    currentTimeRef.current = time
+    const now = Date.now()
+    if (now - lastSaveTimeRef.current >= 5_000) {
+      lastSaveTimeRef.current = now
+      saveProgress(videoId, time, completed)
+    }
   }
 
-  function flushSave(videoId: string, currentTime: number, completed: boolean) {
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveProgress(videoId, currentTime, completed)
+  function flushSave(videoId: string, time: number, completed: boolean) {
+    lastSaveTimeRef.current = Date.now()
+    saveProgress(videoId, time, completed)
   }
+
+  // Save current position when tab is hidden or page is closed
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        const video = videosRef.current[activeIndexRef.current]
+        if (video && currentTimeRef.current > 0) {
+          saveProgress(video.id, currentTimeRef.current, false)
+        }
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => document.removeEventListener('visibilitychange', handleVisibility)
+  }, [])
 
   const current = videos[activeIndex]
 
   function handleEnded() {
+    if (!current) return
     flushSave(current.id, current.duration_seconds ?? 0, true)
     setWatched(prev => new Set(prev).add(activeIndex))
     if (activeIndex < videos.length - 1) {
+      currentTimeRef.current = 0
       setActiveIndex(activeIndex + 1)
     }
+  }
+
+  // Save current position before switching video
+  function switchVideo(newIndex: number) {
+    if (current && currentTimeRef.current > 0) {
+      flushSave(current.id, currentTimeRef.current, false)
+    }
+    currentTimeRef.current = 0
+    setActiveIndex(newIndex)
   }
 
   if (!current) return null
@@ -404,7 +450,7 @@ export function VideoPlayer({
             return (
               <li key={video.id}>
                 <button
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => switchVideo(index)}
                   className="w-full text-left px-4 py-3.5 flex items-start gap-3 transition-colors duration-150"
                   style={{
                     background: isActive ? 'rgba(201,151,42,0.1)' : 'transparent',
@@ -543,7 +589,7 @@ export function VideoPlayer({
           style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
         >
           <button
-            onClick={() => setActiveIndex(i => Math.max(0, i - 1))}
+            onClick={() => switchVideo(Math.max(0, activeIndex - 1))}
             disabled={activeIndex === 0}
             className="text-xs px-4 py-2 rounded-sm transition-all"
             style={{
@@ -559,15 +605,16 @@ export function VideoPlayer({
           </button>
 
           <button
-            onClick={() => setActiveIndex(i => Math.min(videos.length - 1, i + 1))}
+            onClick={() => switchVideo(Math.min(videos.length - 1, activeIndex + 1))}
             disabled={activeIndex === videos.length - 1}
             className="text-xs px-4 py-2 rounded-sm transition-all"
             style={{
               background: activeIndex === videos.length - 1 ? 'rgba(255,255,255,0.06)' : 'rgba(201,151,42,0.15)',
               color: activeIndex === videos.length - 1 ? 'rgba(255,255,255,0.3)' : 'var(--gold-light)',
               fontFamily: 'var(--font-body)',
+              opacity: activeIndex === videos.length - 1 ? 0.3 : 1,
               cursor: activeIndex === videos.length - 1 ? 'not-allowed' : 'pointer',
-              border: `1px solid ${activeIndex === videos.length - 1 ? 'rgba(255,255,255,0.08)' : 'rgba(201,151,42,0.25)'}`,
+              border: activeIndex === videos.length - 1 ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(201,151,42,0.3)',
             }}
           >
             Suivante →

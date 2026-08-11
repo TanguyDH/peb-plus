@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Star, ChevronDown, Leaf, Shield, TrendingUp, BookOpen } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Star, ChevronDown, TrendingUp, BookOpen, Award, Clock, FileCheck2, Minus, Check, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 function useInView(threshold = 0.15) {
@@ -20,21 +21,37 @@ function useInView(threshold = 0.15) {
   return { ref, inView };
 }
 
-const PILLARS = [
+const COMPARISON = [
+  { label: "Durée de la visite", rapide: "±30 minutes", peb: "Visite approfondie" },
+  { label: "Profondeur du rapport", rapide: "Standard, minimum légal", peb: "Détaillé, poste par poste" },
+  { label: "Conseils d'optimisation", rapide: false, peb: true },
+  { label: "Simulation avant travaux", rapide: false, peb: true },
+];
+
+const FAQS = [
   {
-    icon: Shield,
-    title: "Fiabilité certifiée",
-    body: "Notre méthode rigoureuse garantit un certificat conforme à la réglementation wallonne et reconnu par toutes les banques et notaires.",
+    q: "Le certificat PEB est-il obligatoire ?",
+    a: "Oui. En Région wallonne, le certificat PEB est obligatoire depuis 2010 pour toute vente ou location d'un bien immobilier.",
   },
   {
-    icon: Leaf,
-    title: "Approche optimisée",
-    body: "Nous ne nous limitons pas au minimum requis. Chaque visite est approfondie pour valoriser au mieux les atouts de votre bien.",
+    q: "Combien de temps un certificat PEB est-il valable ?",
+    a: "Un certificat PEB est valable 10 ans, sauf travaux modifiant significativement la performance énergétique du bien.",
   },
   {
-    icon: TrendingUp,
-    title: "Impact sur la valeur",
-    body: "Un meilleur score PEB augmente directement la valeur de marché de votre propriété et réduit vos charges énergétiques.",
+    q: "Quel est le prix d'un certificat PEB avec PEB+ ?",
+    a: "Le tarif dépend de la taille et du type de bien. Complétez notre formulaire en ligne pour recevoir une offre transparente et personnalisée sous 24h, sans engagement.",
+  },
+  {
+    q: "Qu'est-ce qui différencie PEB+ d'un certificateur classique ?",
+    a: "Là où une visite standard dure environ 30 minutes, nous prenons le temps d'une évaluation approfondie et incluons des conseils d'optimisation concrets — pas seulement le score réglementaire minimum.",
+  },
+  {
+    q: "Un meilleur score PEB a-t-il un impact sur la vente de mon bien ?",
+    a: "Oui. Un score PEB plus élevé valorise votre bien sur le marché et rassure les acheteurs ou locataires sur les charges énergétiques futures.",
+  },
+  {
+    q: "Dans quelle zone intervenez-vous ?",
+    a: "Nous intervenons dans toute la Région wallonne, en tant que certificateur agréé SPW.",
   },
 ];
 
@@ -71,7 +88,9 @@ export default function HomePage() {
   const stepsSection = useInView();
   const testimonialsSection = useInView();
   const formationSection = useInView();
+  const faqSection = useInView();
   const ctaSection = useInView();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <>
@@ -101,42 +120,6 @@ export default function HomePage() {
             <rect width="100%" height="100%" fill="url(#hero-dots)" />
           </svg>
 
-          {/* Maison wireframe — desktop uniquement */}
-          <svg
-            className="absolute hidden lg:block"
-            style={{ right: '-1%', bottom: '-3%', opacity: 0.08 }}
-            width="560" height="480"
-            viewBox="0 0 560 480"
-            fill="none"
-          >
-            {/* Corps */}
-            <path d="M80 240 L80 440 L480 440 L480 240" stroke="white" strokeWidth="1.5" strokeDasharray="2000" strokeDashoffset="2000" style={{ animation: 'drawIn 3s ease forwards 0.8s' }} />
-            {/* Toit */}
-            <path d="M40 240 L280 60 L520 240" stroke="white" strokeWidth="1.5" strokeDasharray="2000" strokeDashoffset="2000" style={{ animation: 'drawIn 2.5s ease forwards 0.3s' }} />
-            {/* Cheminée */}
-            <path d="M390 100 L390 170 L430 170 L430 100" stroke="white" strokeWidth="1.2" strokeDasharray="500" strokeDashoffset="500" style={{ animation: 'drawIn 1.5s ease forwards 2.8s' }} />
-            {/* Porte */}
-            <path d="M220 340 L220 440 L310 440 L310 340 Z" stroke="white" strokeWidth="1" strokeDasharray="500" strokeDashoffset="500" style={{ animation: 'drawIn 1.5s ease forwards 1.8s' }} />
-            <line x1="265" y1="340" x2="265" y2="440" stroke="white" strokeWidth="0.8" strokeDasharray="200" strokeDashoffset="200" style={{ animation: 'drawIn 0.8s ease forwards 2.4s' }} />
-            <circle cx="298" cy="390" r="5" stroke="white" strokeWidth="1" strokeDasharray="40" strokeDashoffset="40" style={{ animation: 'drawIn 0.5s ease forwards 2.8s' }} />
-            {/* Fenêtre gauche */}
-            <rect x="100" y="270" width="90" height="70" stroke="white" strokeWidth="1" strokeDasharray="400" strokeDashoffset="400" style={{ animation: 'drawIn 1.5s ease forwards 2s' }} />
-            <line x1="145" y1="270" x2="145" y2="340" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.6s' }} />
-            <line x1="100" y1="305" x2="190" y2="305" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.6s' }} />
-            {/* Fenêtre droite */}
-            <rect x="370" y="270" width="90" height="70" stroke="white" strokeWidth="1" strokeDasharray="400" strokeDashoffset="400" style={{ animation: 'drawIn 1.5s ease forwards 2.2s' }} />
-            <line x1="415" y1="270" x2="415" y2="340" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.8s' }} />
-            <line x1="370" y1="305" x2="460" y2="305" stroke="white" strokeWidth="0.7" strokeDasharray="100" strokeDashoffset="100" style={{ animation: 'drawIn 0.6s ease forwards 2.8s' }} />
-            {/* Panneaux solaires */}
-            <path d="M155 155 L200 120 L245 155" stroke="rgba(201,151,42,0.8)" strokeWidth="1" strokeDasharray="200" strokeDashoffset="200" style={{ animation: 'drawIn 1s ease forwards 3.2s' }} />
-            <line x1="177" y1="120" x2="177" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
-            <line x1="200" y1="120" x2="200" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
-            <line x1="223" y1="120" x2="223" y2="155" stroke="rgba(201,151,42,0.8)" strokeWidth="0.8" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawIn 0.5s ease forwards 3.6s' }} />
-            {/* Lignes énergie */}
-            <path d="M480 320 Q530 300 555 320 Q530 340 480 320Z" stroke="rgba(201,151,42,0.5)" strokeWidth="0.8" strokeDasharray="200" strokeDashoffset="200" fill="none" style={{ animation: 'drawIn 1s ease forwards 4s' }} />
-            <path d="M480 360 Q540 340 560 360" stroke="rgba(201,151,42,0.3)" strokeWidth="0.8" strokeDasharray="150" strokeDashoffset="150" style={{ animation: 'drawIn 0.8s ease forwards 4.2s' }} />
-          </svg>
-
           {/* Éléments flottants */}
           <div className="absolute" style={{ top: '18%', left: '52%', width: 22, height: 22, border: '1.5px solid rgba(255,255,255,0.12)', borderRadius: 3, animation: 'heroFloat1 7s ease-in-out infinite' }} />
           <div className="absolute" style={{ top: '65%', left: '44%', width: 12, height: 12, border: '1px solid rgba(201,151,42,0.35)', transform: 'rotate(45deg)', animation: 'heroFloat2 9s ease-in-out infinite 1.5s' }} />
@@ -155,51 +138,84 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-36 pb-24 lg:pt-44 lg:pb-32">
-          <div className="max-w-3xl">
-            <div className="section-label mb-6 fade-in-up opacity-0" style={{ color: "var(--gold-light)", animationFillMode: "forwards" }}>
-              Certificateur agréé en Belgique
-            </div>
+          <div className="grid lg:grid-cols-12 gap-x-12 gap-y-16 items-center">
+            <div className="lg:col-span-7">
+              <div className="section-label mb-6 fade-in-up opacity-0" style={{ color: "var(--gold-light)", animationFillMode: "forwards" }}>
+                Certificateur agréé en Belgique
+              </div>
 
-            <h1
-              className="text-5xl md:text-6xl lg:text-7xl font-light leading-[1.05] mb-8 fade-in-up opacity-0 delay-100"
-              style={{ color: "var(--cream)", fontFamily: "var(--font-display)", animationFillMode: "forwards" }}
-            >
-              Votre certificat PEB,{" "}
-              <em style={{ color: "var(--gold-light)", fontStyle: "italic" }}>optimisé</em>{" "}
-              à sa juste valeur.
-            </h1>
-
-            <p
-              className="text-lg leading-relaxed max-w-xl mb-12 fade-in-up opacity-0 delay-200"
-              style={{ color: "rgba(248,244,238,0.75)", fontFamily: "var(--font-body)", fontWeight: 300, animationFillMode: "forwards" }}
-            >
-              PEB+ va au-delà du simple certificat réglementaire. Nous investiguons chaque détail de votre bien pour vous offrir le score le plus juste et vous aider à valoriser votre patrimoine immobilier.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 fade-in-up opacity-0 delay-300" style={{ animationFillMode: "forwards" }}>
-              <Link href="/rendez-vous" className="btn-gold text-center">
-                Prendre rendez-vous
-              </Link>
-              <Link
-                href="/certificat-peb"
-                className="flex items-center gap-2 text-sm font-medium group"
-                style={{ color: "rgba(248,244,238,0.7)", fontFamily: "var(--font-body)" }}
+              <h1
+                className="max-w-2xl text-5xl md:text-6xl lg:text-6xl font-light leading-[1.05] mb-8 fade-in-up opacity-0 delay-100"
+                style={{ color: "var(--cream)", fontFamily: "var(--font-display)", animationFillMode: "forwards" }}
               >
-                En savoir plus
-                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
+                Votre certificat PEB,{" "}
+                <em style={{ color: "var(--gold-light)", fontStyle: "italic" }}>optimisé</em>{" "}
+                à sa juste valeur.
+              </h1>
+
+              <p
+                className="text-lg leading-relaxed max-w-xl mb-12 fade-in-up opacity-0 delay-200"
+                style={{ color: "rgba(248,244,238,0.75)", fontFamily: "var(--font-body)", fontWeight: 300, animationFillMode: "forwards" }}
+              >
+                PEB+ va au-delà du simple certificat réglementaire. Nous investiguons chaque détail de votre bien pour vous offrir le score le plus juste et vous aider à valoriser votre patrimoine immobilier.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 fade-in-up opacity-0 delay-300" style={{ animationFillMode: "forwards" }}>
+                <Link href="/rendez-vous" className="btn-gold text-center">
+                  Prendre rendez-vous
+                </Link>
+                <Link
+                  href="/certificat-peb"
+                  className="flex items-center gap-2 text-sm font-medium group"
+                  style={{ color: "rgba(248,244,238,0.7)", fontFamily: "var(--font-body)" }}
+                >
+                  En savoir plus
+                  <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </div>
             </div>
 
-            {/* Trust badges */}
-            <div className="mt-16 flex flex-wrap items-center gap-8 fade-in-up opacity-0 delay-400" style={{ animationFillMode: "forwards" }}>
-              {["Agréé RW", "+200 certifs réalisés", "Réponse en 24h"].map((badge) => (
-                <div key={badge} className="flex items-center gap-2">
-                  <CheckCircle2 size={15} style={{ color: "var(--green-light)" }} />
-                  <span className="text-sm opacity-70" style={{ color: "var(--cream)", fontFamily: "var(--font-body)" }}>
-                    {badge}
+            {/* Photo — habitation évaluée */}
+            <div
+              className="hidden lg:block lg:col-span-5 fade-in-up opacity-0 delay-300"
+              style={{ animationFillMode: "forwards" }}
+            >
+              <div
+                className="relative overflow-hidden rounded-sm mx-auto"
+                style={{
+                  aspectRatio: "4/5",
+                  maxWidth: 380,
+                  boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                }}
+              >
+                <Image
+                  src="/images/hero-house.jpg"
+                  alt="Habitation évaluée dans le cadre d'une certification PEB"
+                  fill
+                  sizes="380px"
+                  className="object-cover"
+                  priority
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{ background: "linear-gradient(180deg, rgba(26,60,46,0) 45%, rgba(26,60,46,0.55) 100%)" }}
+                />
+                <div
+                  className="absolute bottom-5 left-5 right-5 flex items-center justify-between px-4 py-3 rounded-sm"
+                  style={{ background: "rgba(248,244,238,0.94)", backdropFilter: "blur(6px)" }}
+                >
+                  <span className="text-xs font-medium" style={{ fontFamily: "var(--font-body)", color: "var(--charcoal-mid)" }}>
+                    Score PEB estimé
+                  </span>
+                  <span
+                    className="w-8 h-8 rounded-sm flex items-center justify-center text-sm font-bold"
+                    style={{ background: "var(--green-mid)", color: "var(--white)", fontFamily: "var(--font-body)" }}
+                  >
+                    B
                   </span>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>
@@ -211,44 +227,112 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── PILLARS ── */}
-      <section className="py-24 lg:py-32" style={{ background: "var(--cream)" }}>
+      {/* ── TRUST BAR ── */}
+      <section className="py-10" style={{ background: "var(--cream-dark)", borderBottom: "1px solid rgba(26,60,46,0.08)" }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div ref={pillarsSection.ref} className="grid md:grid-cols-3 gap-8 lg:gap-12">
-            {PILLARS.map((pillar, i) => {
-              const Icon = pillar.icon;
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6">
+            {[
+              { icon: FileCheck2, value: "200+", label: "Certificats réalisés" },
+              { icon: Clock, value: "24h", label: "Délai de réponse moyen" },
+              { icon: Award, value: "Agréé SPW", label: "Certificateur reconnu Région wallonne" },
+            ].map((item) => {
+              const Icon = item.icon;
               return (
-                <div
-                  key={pillar.title}
-                  className="card-hover p-8 rounded-sm relative overflow-hidden"
-                  style={{
-                    background: "var(--white)",
-                    border: "1px solid rgba(26,60,46,0.07)",
-                    opacity: pillarsSection.inView ? 1 : 0,
-                    transform: pillarsSection.inView ? "translateY(0)" : "translateY(28px)",
-                    transition: `opacity 0.6s ease ${i * 0.12}s, transform 0.6s ease ${i * 0.12}s`,
-                  }}
-                >
+                <div key={item.label} className="flex items-center gap-4">
                   <div
-                    className="w-12 h-12 rounded-sm flex items-center justify-center mb-6"
+                    className="w-11 h-11 rounded-sm flex items-center justify-center shrink-0"
                     style={{ background: "var(--green-pale)" }}
                   >
-                    <Icon size={22} style={{ color: "var(--green-mid)" }} />
+                    <Icon size={20} style={{ color: "var(--green-mid)" }} />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>
-                    {pillar.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>
-                    {pillar.body}
-                  </p>
-                  {/* Corner accent */}
-                  <div
-                    className="absolute bottom-0 right-0 w-16 h-16 opacity-[0.04]"
-                    style={{ background: "var(--green-deep)", borderRadius: "100% 0 0 0" }}
-                  />
+                  <div>
+                    <div className="text-lg font-semibold leading-none mb-1" style={{ fontFamily: "var(--font-display)", color: "var(--charcoal)" }}>
+                      {item.value}
+                    </div>
+                    <div className="text-xs" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>
+                      {item.label}
+                    </div>
+                  </div>
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PILLARS / DIFFÉRENCIATEURS ── */}
+      <section className="py-24 lg:py-32" style={{ background: "var(--cream)" }}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="text-center mb-16">
+            <div className="section-label mb-4">Pourquoi PEB+</div>
+            <h2 className="text-4xl lg:text-5xl font-light" style={{ fontFamily: "var(--font-display)" }}>
+              Une approche{" "}
+              <em style={{ color: "var(--green-mid)" }}>différente</em>
+            </h2>
+          </div>
+
+          <div ref={pillarsSection.ref}>
+            {/* Comparison card */}
+            <div
+              className="rounded-sm p-8 lg:p-10 mb-8"
+              style={{
+                background: "var(--white)",
+                border: "1px solid rgba(26,60,46,0.07)",
+                opacity: pillarsSection.inView ? 1 : 0,
+                transform: pillarsSection.inView ? "translateY(0)" : "translateY(28px)",
+                transition: "opacity 0.6s ease, transform 0.6s ease",
+              }}
+            >
+              <div className="grid sm:grid-cols-2 gap-x-12">
+                <div className="pb-4 sm:pb-0 sm:pr-8" style={{ borderBottom: "1px solid rgba(26,60,46,0.07)" }}>
+                  <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>
+                    Certificateur standard
+                  </span>
+                </div>
+                <div className="pt-4 sm:pt-0 sm:pl-8 sm:border-l" style={{ borderColor: "rgba(26,60,46,0.07)" }}>
+                  <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--gold)", fontFamily: "var(--font-body)" }}>
+                    PEB+
+                  </span>
+                </div>
+              </div>
+              {COMPARISON.map((row) => (
+                <div key={row.label} className="grid sm:grid-cols-2 gap-x-12 py-4" style={{ borderTop: "1px solid rgba(26,60,46,0.06)" }}>
+                  <div className="sm:pr-8 flex items-center justify-between sm:justify-start gap-3">
+                    <span className="text-sm sm:hidden" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>{row.label}</span>
+                    {typeof row.rapide === "boolean" ? (
+                      <Minus size={16} style={{ color: "var(--gray-warm)" }} />
+                    ) : (
+                      <span className="text-sm" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>{row.rapide}</span>
+                    )}
+                  </div>
+                  <div className="sm:pl-8 flex items-center justify-between sm:justify-start gap-3">
+                    <span className="text-sm hidden sm:inline" style={{ color: "var(--charcoal)", fontFamily: "var(--font-body)", fontWeight: 500 }}>{row.label}</span>
+                    {typeof row.peb === "boolean" ? (
+                      <Check size={16} style={{ color: "var(--green-mid)" }} />
+                    ) : (
+                      <span className="text-sm font-medium" style={{ color: "var(--charcoal)", fontFamily: "var(--font-body)" }}>{row.peb}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {/* Mobile row labels */}
+              <div className="sm:hidden mt-2 space-y-1">
+                {COMPARISON.map((row) => (
+                  <div key={row.label} className="text-xs" style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}>{row.label}</div>
+                ))}
+              </div>
+
+              {/* Note valeur */}
+              <div
+                className="mt-6 pt-6 flex items-start gap-3"
+                style={{ borderTop: "1px solid rgba(26,60,46,0.07)" }}
+              >
+                <TrendingUp size={18} className="shrink-0 mt-0.5" style={{ color: "var(--gold)" }} />
+                <p className="text-sm leading-relaxed" style={{ color: "var(--charcoal-mid)", fontFamily: "var(--font-body)" }}>
+                  Résultat : un meilleur score PEB, qui valorise votre bien sur le marché et réduit vos charges énergétiques.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -380,26 +464,50 @@ export default function HomePage() {
         />
         <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
           <div ref={formationSection.ref} className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Icon side */}
+            {/* Photo side */}
             <div
-              className="hidden lg:flex items-center justify-center"
+              className="hidden lg:flex items-center justify-center relative"
               style={{
                 opacity: formationSection.inView ? 1 : 0,
                 transition: "opacity 0.8s ease",
               }}
             >
               <div
-                className="w-64 h-64 rounded-full flex items-center justify-center relative"
-                style={{ background: "rgba(82,183,136,0.08)", border: "1px solid rgba(82,183,136,0.2)" }}
+                className="absolute rounded-full"
+                style={{
+                  width: 300,
+                  height: 300,
+                  background: "conic-gradient(from 0deg, transparent 0%, rgba(201,151,42,0.15) 30%, transparent 60%)",
+                  animation: "spin 12s linear infinite",
+                }}
+              />
+              <div
+                className="relative w-full overflow-hidden rounded-sm"
+                style={{
+                  maxWidth: 380,
+                  aspectRatio: "4/3",
+                  boxShadow: "0 24px 64px rgba(0,0,0,0.35)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                }}
               >
-                <BookOpen size={80} style={{ color: "var(--gold-light)", opacity: 0.8 }} />
-                <div
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background: "conic-gradient(from 0deg, transparent 0%, rgba(201,151,42,0.15) 30%, transparent 60%)",
-                    animation: "spin 12s linear infinite",
-                  }}
+                <Image
+                  src="/images/formation-laptop.jpg"
+                  alt="Formation en ligne PEB+ — apprendre à optimiser son score énergétique"
+                  fill
+                  sizes="380px"
+                  className="object-cover"
                 />
+                <div
+                  className="absolute inset-0 flex items-center justify-center"
+                  style={{ background: "rgba(26,60,46,0.28)" }}
+                >
+                  <div
+                    className="w-14 h-14 rounded-full flex items-center justify-center"
+                    style={{ background: "rgba(248,244,238,0.92)" }}
+                  >
+                    <BookOpen size={24} style={{ color: "var(--green-deep)" }} />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -442,7 +550,6 @@ export default function HomePage() {
 
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-          @keyframes drawIn { from { stroke-dashoffset: var(--dash, 2000); } to { stroke-dashoffset: 0; } }
           @keyframes heroFloat1 { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-18px) rotate(10deg); } }
           @keyframes heroFloat2 { 0%,100% { transform: rotate(45deg) translateY(0); } 50% { transform: rotate(58deg) translateY(-14px); } }
           @keyframes heroFloat3 { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-22px) scale(1.06); } }
@@ -507,6 +614,69 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── FAQ ── */}
+      <section className="py-24 lg:py-32" style={{ background: "var(--cream)" }}>
+        <div className="max-w-3xl mx-auto px-6 lg:px-10">
+          <div className="text-center mb-16">
+            <div className="section-label mb-4">Questions fréquentes</div>
+            <h2 className="text-4xl lg:text-5xl font-light" style={{ fontFamily: "var(--font-display)" }}>
+              Vous vous posez{" "}
+              <em style={{ color: "var(--green-mid)" }}>des questions</em> ?
+            </h2>
+          </div>
+
+          <div ref={faqSection.ref} className="space-y-3">
+            {FAQS.map((item, i) => {
+              const isOpen = openFaq === i;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-sm overflow-hidden"
+                  style={{
+                    background: "var(--white)",
+                    border: "1px solid rgba(26,60,46,0.08)",
+                    opacity: faqSection.inView ? 1 : 0,
+                    transform: faqSection.inView ? "translateY(0)" : "translateY(16px)",
+                    transition: `opacity 0.5s ease ${i * 0.06}s, transform 0.5s ease ${i * 0.06}s`,
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : i)}
+                    className="w-full flex items-center justify-between gap-4 text-left px-6 py-5 cursor-pointer"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="text-base font-medium" style={{ fontFamily: "var(--font-body)", color: "var(--charcoal)" }}>
+                      {item.q}
+                    </span>
+                    <Plus
+                      size={18}
+                      className="shrink-0 transition-transform duration-300"
+                      style={{ color: "var(--gold)", transform: isOpen ? "rotate(45deg)" : "rotate(0deg)" }}
+                    />
+                  </button>
+                  <div
+                    style={{
+                      maxHeight: isOpen ? 200 : 0,
+                      opacity: isOpen ? 1 : 0,
+                      overflow: "hidden",
+                      transition: "max-height 0.35s ease, opacity 0.25s ease",
+                    }}
+                  >
+                    <p
+                      className="text-sm leading-relaxed px-6 pb-5"
+                      style={{ color: "var(--gray-warm)", fontFamily: "var(--font-body)" }}
+                    >
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ── CTA FINAL ── */}
       <section className="py-24 lg:py-32 mesh-green relative overflow-hidden" ref={ctaSection.ref}>
         <div className="max-w-3xl mx-auto px-6 text-center">
@@ -519,15 +689,18 @@ export default function HomePage() {
           >
             <div className="section-label mb-6">Prêt à commencer ?</div>
             <h2 className="text-4xl lg:text-5xl font-light mb-6 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-              Obtenez votre certificat PEB{" "}
-              <em style={{ color: "var(--green-mid)" }}>dès aujourd&apos;hui</em>
+              Faites estimer votre bien{" "}
+              <em style={{ color: "var(--green-mid)" }}>par un expert</em>
             </h2>
-            <p className="text-base leading-relaxed mb-10 opacity-70" style={{ fontFamily: "var(--font-body)" }}>
-              Répondez-nous en ligne et recevez votre offre personnalisée en moins de 24 heures. Sans engagement.
+            <p className="text-base leading-relaxed mb-3 opacity-70" style={{ fontFamily: "var(--font-body)" }}>
+              Complétez notre formulaire en ligne pour recevoir votre offre personnalisée.
+            </p>
+            <p className="text-sm mb-10 font-medium" style={{ fontFamily: "var(--font-body)", color: "var(--green-mid)" }}>
+              Réponse sous 24h · Sans engagement
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/rendez-vous" className="btn-primary">
-                <span>Prendre rendez-vous</span>
+                <span>Demander mon offre</span>
               </Link>
               <Link href="/certificat-peb" className="btn-outline">
                 En savoir plus
